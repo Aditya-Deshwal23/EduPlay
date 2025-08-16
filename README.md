@@ -33,3 +33,4 @@ These points can be used to unlock hints during the quiz.
 Frontend: HTML5, Tailwind CSS, JavaScript (Vanilla)
 
 Hosting: Vercel
+Link to Website : https://edu-play-ten.vercel.app/
