@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>DJSCE Quiz - Leaderboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body
+    class="bg-gradient-to-r from-yellow-600 to-orange-900 min-h-screen flex items-center justify-center text-white"
+  >
+    <div
+      class="max-w-xl w-full p-6 bg-black/50 rounded-2xl shadow-2xl text-center"
+    >
+      <h1 class="text-3xl font-bold mb-6">🏆 Leaderboard</h1>
+      <ul id="scores" class="mb-6 text-left list-decimal list-inside"></ul>
+      <a href="index.html" class="px-4 py-2 bg-gray-700 rounded-xl">⬅ Home</a>
+    </div>
+
+    <script>
+      let lastScore = parseInt(localStorage.getItem("lastScore") || "0");
+      let scores = JSON.parse(localStorage.getItem("scores") || "[]");
+      if (lastScore > 0) {
+        let name = prompt("Enter your name:");
+        if (name) {
+          scores.push({
+            name,
+            score: lastScore,
+            brownies: localStorage.getItem("brownies") || 0,
+          });
+        }
+        localStorage.setItem("scores", JSON.stringify(scores));
+        localStorage.removeItem("lastScore");
+      }
+      scores.sort((a, b) => b.score - a.score);
+      document.getElementById("scores").innerHTML = scores
+        .map((s, i) => `<li>${s.name} - ${s.score} pts (${s.brownies} 🍪)</li>`)
+        .join("");
+    </script>
+  </body>
+</html>

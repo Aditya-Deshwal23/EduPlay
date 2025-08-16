@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>DJSCE Quiz</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body
+    class="bg-gradient-to-r from-cyan-700 to-blue-900 min-h-screen flex items-center justify-center text-white"
+  >
+    <div class="max-w-xl w-full p-6 bg-black/50 rounded-2xl shadow-2xl">
+      <div class="flex justify-between mb-4">
+        <span id="score">⭐ Score: 0</span>
+        <span id="brownies">🍪 Brownies: 0</span>
+      </div>
+      <h2 id="question" class="text-xl font-semibold mb-4">Loading...</h2>
+      <div id="options" class="grid gap-3 mb-4"></div>
+      <p id="hint" class="text-sm text-cyan-400 mb-4"></p>
+      <div class="flex gap-3">
+        <button
+          onclick="useHint()"
+          class="px-3 py-1 bg-cyan-600 rounded-lg text-sm"
+        >
+          💡 Use Hint (-1 🍪)
+        </button>
+        <button
+          onclick="skip()"
+          class="px-3 py-1 bg-blue-600 rounded-lg text-sm"
+        >
+          ⏭ Skip
+        </button>
+      </div>
+      <div id="result" class="mt-4 font-bold"></div>
+      <a
+        href="index.html"
+        class="mt-6 inline-block px-4 py-2 bg-gray-700 rounded-xl"
+        >⬅ Home</a
+      >
+    </div>
+
+    <script>
+      const urlParams = new URLSearchParams(window.location.search);
+      const level = urlParams.get("level") || "easy";
+
+      const questions = {
+        easy: [
+          {
+            q: "Where is DJSCE located?",
+            opts: ["Pune", "Mumbai", "Delhi", "Nagpur"],
+            ans: 1,
+            hint: "Near Juhu",
+          },
+          {
+            q: "DJSCE was established in?",
+            opts: ["1983", "1990", "2000", "1988"],
+            ans: 0,
+            hint: "Early 80s",
+          },
+        ],
+        medium: [
+          {
+            q: "DJSCE is affiliated to which university?",
+            opts: ["IIT Bombay", "Mumbai University", "JNU", "SPPU"],
+            ans: 1,
+            hint: "Biggest uni in Mumbai",
+          },
+          {
+            q: "Annual cultural fest of DJSCE?",
+            opts: ["Trinity", "Enthusia", "DJNite", "Mosaic"],
+            ans: 0,
+            hint: "Three-in-one",
+          },
+        ],
+        hard: [
+          {
+            q: "Which trust manages DJSCE?",
+            opts: ["SVKM", "TIFR", "IIT", "MIT"],
+            ans: 0,
+            hint: "Same as NMIMS",
+          },
+          {
+            q: "Which branch was added most recently?",
+            opts: ["AI & DS", "AIML", "Mech", "IT"],
+            ans: 1,
+            hint: "Your branch 😉",
+          },
+        ],
+      };
+
+      let score = 0,
+        brownies = parseInt(localStorage.getItem("brownies") || "0"),
+        index = 0;
+      let qList = questions[level];
+
+      const questionEl = document.getElementById("question");
+      const optionsEl = document.getElementById("options");
+      const resultEl = document.getElementById("result");
+      const scoreEl = document.getElementById("score");
+      const browniesEl = document.getElementById("brownies");
+      const hintEl = document.getElementById("hint");
+
+      function loadQ() {
+        if (index >= qList.length) {
+          finish();
+          return;
+        }
+        let q = qList[index];
+        questionEl.textContent = q.q;
+        optionsEl.innerHTML = "";
+        q.opts.forEach((o, i) => {
+          let btn = document.createElement("button");
+          btn.className = "px-4 py-2 bg-gray-800 rounded-xl hover:bg-gray-700";
+          btn.textContent = o;
+          btn.onclick = () => check(i);
+          optionsEl.appendChild(btn);
+        });
+        hintEl.textContent = "";
+        resultEl.textContent = "";
+        updateUI();
+      }
+
+      function check(i) {
+        let q = qList[index];
+        if (i === q.ans) {
+          score++;
+          resultEl.textContent = "✅ Correct!";
+        } else {
+          resultEl.textContent = "❌ Wrong! Correct: " + q.opts[q.ans];
+        }
+        index++;
+        setTimeout(loadQ, 1000);
+      }
+
+      function useHint() {
+        if (brownies > 0) {
+          hintEl.textContent = "Hint: " + qList[index].hint;
+          brownies--;
+          saveBrownies();
+        } else {
+          hintEl.textContent = "Not enough 🍪! Play minigames.";
+        }
+        updateUI();
+      }
+
+      function skip() {
+        index++;
+        loadQ();
+      }
+
+      function updateUI() {
+        scoreEl.textContent = "⭐ Score: " + score;
+        browniesEl.textContent = "🍪 Brownies: " + brownies;
+      }
+
+      function saveBrownies() {
+        localStorage.setItem("brownies", brownies);
+      }
+
+      function finish() {
+        localStorage.setItem("lastScore", score);
+        window.location.href = "leaderboard.html";
+      }
+
+      loadQ();
+    </script>
+  </body>
+</html>

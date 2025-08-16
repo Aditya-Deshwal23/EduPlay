@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>DJSCE Mini Games</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body
+    class="bg-gradient-to-r from-green-700 to-emerald-900 min-h-screen flex items-center justify-center text-white"
+  >
+    <div class="max-w-xl p-6 bg-black/50 rounded-2xl shadow-2xl text-center">
+      <h1 class="text-3xl font-bold mb-6">🎲 Mini Games</h1>
+      <p class="mb-6">Earn 🍪 Brownie Points for hints!</p>
+      <div class="space-y-4">
+        <button
+          onclick="coinFlip()"
+          class="w-full px-6 py-3 bg-yellow-600 rounded-xl hover:scale-105"
+        >
+          🪙 Coin Flip
+        </button>
+        <button
+          onclick="reactionGame()"
+          class="w-full px-6 py-3 bg-blue-600 rounded-xl hover:scale-105"
+        >
+          ⚡ Reaction Speed
+        </button>
+        <button
+          onclick="memoryGame()"
+          class="w-full px-6 py-3 bg-pink-600 rounded-xl hover:scale-105"
+        >
+          🧠 Memory Game
+        </button>
+      </div>
+      <p id="result" class="mt-6 font-bold"></p>
+      <a
+        href="index.html"
+        class="mt-6 inline-block px-4 py-2 bg-gray-700 rounded-xl"
+        >⬅ Back</a
+      >
+    </div>
+
+    <script>
+      let brownies = parseInt(localStorage.getItem("brownies") || "0");
+
+      function addBrownie(msg) {
+        brownies++;
+        localStorage.setItem("brownies", brownies);
+        document.getElementById("result").textContent =
+          msg + " You earned +1 🍪!";
+      }
+
+      function coinFlip() {
+        let side = Math.random() < 0.5 ? "Heads" : "Tails";
+        let guess = prompt("Guess Heads or Tails:");
+        if (guess && guess.toLowerCase() === side.toLowerCase()) {
+          addBrownie("Correct! It was " + side);
+        } else {
+          document.getElementById("result").textContent =
+            "Wrong! It was " + side;
+        }
+      }
+
+      function reactionGame() {
+        document.getElementById("result").textContent = "Wait for green...";
+        setTimeout(() => {
+          let start = Date.now();
+          document.getElementById("result").textContent = "Click NOW!";
+          document.body.onclick = function () {
+            let time = Date.now() - start;
+            document.body.onclick = null;
+            if (time < 500) {
+              addBrownie("Fast! " + time + "ms");
+            } else {
+              document.getElementById("result").textContent =
+                "Too slow! " + time + "ms";
+            }
+          };
+        }, Math.random() * 2000 + 1000);
+      }
+
+      function memoryGame() {
+        let seq = [Math.floor(Math.random() * 5)];
+        alert("Remember this number: " + seq.join(""));
+        let ans = prompt("Enter the number:");
+        if (ans == seq.join("")) {
+          addBrownie("Correct Memory!");
+        } else {
+          document.getElementById("result").textContent = "Wrong!";
+        }
+      }
+    </script>
+  </body>
+</html>
